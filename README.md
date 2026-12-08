@@ -14,11 +14,11 @@ On a sales order, select the lines you want to compare and open **Vertical View*
 
 Install [Vertical View for Acumatica from the Chrome Web Store](https://chromewebstore.google.com/detail/vertical-view-for-acumati/eeinoaddmopbobdbmcembffboilkidfk).
 
-To load it from source in Chrome 123 or later:
+To load it unpacked in Chrome 123 or later:
 
-1. Clone or download this repository.
+1. Download and extract the ZIP from [GitHub Releases](https://github.com/1kurepin/vertical-view-for-acumatica/releases/latest), or clone this repository.
 2. Open `chrome://extensions` and enable **Developer mode**.
-3. Choose **Load unpacked** and select the repository’s `extension/` folder.
+3. Choose **Load unpacked** and select the folder containing `manifest.json`. In a source checkout, use `extension/`.
 4. Open a supported Acumatica Modern UI table. For a table that is already open, reload the page.
 
 The extension compares up to 12 records already loaded in the table. Chrome requests HTTP and HTTPS site access so the extension can discover supported tables on hosted and self-hosted sites. See the [privacy policy](PRIVACY.md) for what the extension reads and stores.

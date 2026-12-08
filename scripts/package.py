@@ -1,4 +1,4 @@
-"""Package only the standalone extension runtime; no build dependency."""
+"""Package the standalone Chrome extension and its license."""
 import argparse
 import hashlib
 import json
@@ -22,6 +22,10 @@ def main():
     files = {file.name: file for file in source.iterdir() if file.is_file()}
     if files.keys() != expected:
         raise SystemExit("Review the extension packaging allowlist before adding/removing runtime files.")
+    license_file = root / "LICENSE"
+    if not license_file.is_file():
+        raise SystemExit("Expected LICENSE at the repository root.")
+    files["LICENSE"] = license_file
     output.mkdir(parents=True, exist_ok=True)
     archive = output / f"vertical-view-{manifest['version']}.zip"
     # Exclusive creation preserves existing artifacts and makes accidental overwrites visible.

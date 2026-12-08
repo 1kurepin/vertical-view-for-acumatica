@@ -1,0 +1,194 @@
+/* Read the configured Acumatica accent on each grid. */
+qp-grid.avv-enhanced {
+  --avv-accent: var(--qp-primary-color, var(--primary-color, #007acc));
+  --avv-surface: var(--surface-base, #fff);
+  --avv-ink: var(--content-primary, #25394e);
+  --avv-muted: var(--content-secondary, light-dark(#526477, #aab9c9));
+  --avv-edge: var(--avv-accent);
+  --avv-band: var(--qp-highlight-color, var(--primary-active, color-mix(in srgb, var(--avv-accent) 13%, var(--avv-surface))));
+  --avv-active-fill: var(--qp-highlight-hover-color, var(--primary-highlight, color-mix(in srgb, var(--avv-accent) 25%, var(--avv-surface))));
+  --avv-band-hover: color-mix(in srgb, var(--avv-band) 93%, var(--avv-accent));
+  --avv-active-hover: color-mix(in srgb, var(--avv-active-fill) 93%, var(--avv-accent));
+  --avv-cell-padding: 10px;
+  --avv-error-space: 20px;
+  --avv-error-ink: var(--content-error, light-dark(#b04426, #ffb397));
+}
+.avv-toggle, .avv-control { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: inherit; line-height: 20px; cursor: pointer; color: var(--content-primary, var(--content-main, #25394e)); background: var(--surface-base, #fff); border: 1px solid var(--border-primary, #cbd5df); border-radius: 4px; padding: 4px 10px; min-height: 30px; white-space: nowrap; }
+.avv-icon { display: block; width: 16px; height: 16px; flex: 0 0 16px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.avv-toggle[hidden], .avv-control[hidden] { display: none !important; }
+#avv-open-context > .qp-menu-spacer { margin-inline-start: 0; }
+.avv-native-context-label { display: contents; }
+.avv-native-context-label > .avv-icon { float: inline-start; margin-inline-end: 5px; margin-block-start: 1px; }
+.avv-native-context-label > .avv-button-label { display: inline; }
+.avv-button-label { display: block; }
+.avv-toggle { margin: 3px 6px; color: var(--avv-edge); flex: 0 0 auto; }
+.avv-toggle:enabled:hover, .avv-control:enabled:hover { background: var(--surface-hover, #edf5f7); }
+.avv-toggle:disabled, .avv-control:disabled { opacity: .5; cursor: default; }
+.avv-toggle:focus-visible, .avv-control:focus-visible, .avv-search:focus-visible, .avv-scroller:focus-visible { outline: 2px solid var(--avv-edge); outline-offset: -2px; }
+.avv-status { font-size: 12px; align-self: center; padding-inline: 6px; color: var(--avv-muted); }
+.avv-status:empty { display: none; }
+.avv-open :is(.grid-top-toolbar, .avv-tools) > .avv-toggle { margin: 0; margin-inline-start: auto; }
+.avv-tools > .avv-status { flex-basis: 100%; padding-inline: 0; }
+.avv-panel { display: flex; flex-direction: column; min-height: 100px; min-width: 0; flex: 1 1 0; margin-inline: 0; padding-inline: var(--avv-toolbar-inset); background: var(--surface-base, #fff); color: var(--content-primary, var(--content-main, #25394e)); overflow: hidden; }
+.avv-return-menu, .avv-error-popover {
+  position: fixed;
+  inset: auto;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--border-primary, #cbd5df);
+  border-radius: 6px;
+  box-shadow: 0 4px 18px #0003;
+  background: var(--avv-surface);
+  color: var(--avv-ink);
+  font: inherit;
+}
+.avv-error-popover {
+  padding: 8px 10px;
+  max-inline-size: min(340px, calc(100vw - 8px));
+  max-block-size: min(12em, calc(100vh - 8px));
+  overflow: auto;
+  overflow-wrap: anywhere;
+  color: var(--avv-error-ink);
+}
+.avv-return-action { border: 0; min-width: 126px; justify-content: flex-start; }
+.avv-return-action:hover { background: var(--avv-band); }
+.avv-panel[hidden] { display: none !important; }
+.avv-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-block: 6px 8px; border-bottom: 1px solid var(--border-primary, #d8e0e8); flex: 0 0 auto; }
+.avv-search { box-sizing: border-box; min-width: 150px; max-width: 340px; flex: 1 1 200px; padding: 4px 8px; min-height: 30px; border: 1px solid var(--border-primary, #bdcbd7); border-radius: 4px; font: inherit; line-height: 20px; color: inherit; background: var(--surface-base, #fff); }
+.avv-search::placeholder { color: var(--avv-muted); opacity: 1; }
+.avv-control[aria-pressed=true] { color: var(--content-primary, #145668); background: var(--avv-band); border-color: var(--avv-edge); }
+.avv-scroller { flex: 1 1 0; min-height: 80px; min-width: 0; overflow: auto; overscroll-behavior: contain; overflow-anchor: none; position: relative; }
+.avv-table { --avv-label-width: 230px; border-collapse: separate !important; border-spacing: 0 !important; table-layout: fixed; width: calc(var(--avv-label-width) + var(--avv-record-count, 1) * var(--avv-record-width, 240px)); font: inherit; color: inherit; }
+.avv-table .avv-label-col { width: var(--avv-label-width); }
+.avv-table th, .avv-table td { box-sizing: border-box; text-align: start; vertical-align: top; padding: 4px var(--avv-cell-padding); border: 0; border-bottom: 1px solid var(--border-primary, #dce3e9); border-right: 1px solid var(--border-primary, #dce3e9); white-space: pre-wrap; overflow-wrap: anywhere; width: auto; line-height: 20px; }
+.avv-table tbody > tr > :is(th, td) { padding-block: 2px; line-height: 18px; }
+.avv-table th { font-weight: 500; background-color: var(--avv-opaque-surface, #fff); background-image: linear-gradient(var(--surface-secondary, #f1f5f8), var(--surface-secondary, #f1f5f8)); }
+.avv-table thead th { position: sticky; top: 0; z-index: 3; }
+.avv-table .avv-field { position: sticky; left: 0; z-index: 2; width: var(--avv-label-width); }
+.avv-table thead .avv-field { z-index: 4; }
+.avv-table tbody .avv-field { padding: 0; cursor: pointer; }
+.avv-table :is(.avv-record, .avv-cell) { padding-inline-end: calc(var(--avv-cell-padding) + var(--avv-error-space)); }
+.avv-table .avv-cell { position: relative; cursor: cell; background: var(--surface-base, #fff); }
+.avv-table .avv-cell:hover { background: var(--surface-hover, #f3f8fa); }
+.avv-field-caption { display: block; width: 100%; padding: 2px var(--avv-cell-padding); border: 0; background: transparent; color: inherit; font: inherit; text-align: inherit; white-space: inherit; overflow-wrap: inherit; cursor: pointer; }
+.avv-field-caption:focus-visible { outline: 2px solid var(--avv-edge); outline-offset: -2px; }
+/* The field band, active cell and keyboard focus remain visible together. */
+.avv-table .avv-field-selected > th,
+.avv-table .avv-field-selected > .avv-cell { background: var(--avv-band); }
+.avv-table .avv-field-selected > .avv-cell:hover,
+.avv-table .avv-field-selected > th:hover { background: var(--avv-band-hover); }
+.avv-table .avv-cell.avv-active { box-shadow: inset 0 0 0 2px var(--avv-edge); background: var(--avv-active-fill); }
+.avv-table .avv-cell.avv-active:hover { background: var(--avv-active-hover); }
+.avv-table .avv-cell:focus-visible { outline: 1px dashed var(--avv-ink); outline-offset: -4px; }
+
+.avv-checkbox {
+  display: inline-block;
+  position: relative;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  vertical-align: top;
+  margin-block-start: 1px;
+  border: 1px solid var(--border-default, var(--border-primary, #a6b1bc));
+  border-radius: 4px;
+  background: var(--avv-surface);
+  color: var(--avv-ink);
+}
+button.avv-checkbox { cursor: pointer; }
+button.avv-checkbox:hover, button.avv-checkbox:focus-visible { outline: 2px solid var(--avv-edge); outline-offset: 2px; }
+.avv-checkbox[data-checked=true] { border-color: var(--avv-accent); background: var(--avv-accent); color: var(--content-on-primary, #fff); }
+.avv-checkbox::before { position: absolute; inset-block-start: 50%; inset-inline-start: 50%; translate: -50% -50%; }
+.avv-checkbox[data-checked=true]::before {
+  content: "";
+  width: 7px;
+  height: 4px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+.avv-readonly .avv-checkbox { opacity: .65; }
+.avv-table .avv-readonly { cursor: default; }
+.avv-link { color: var(--qp-link-color, var(--avv-accent)); text-decoration: none; cursor: pointer; }
+.avv-link:hover, .avv-link:focus-visible { text-decoration: underline; }
+
+.avv-table .avv-empty { text-align: center; padding: 30px; color: var(--avv-muted); }
+.avv-empty-title { display: block; font-weight: 500; color: var(--content-primary, #25394e); margin-bottom: 4px; }
+.avv-empty-help { display: block; white-space: normal; }
+.avv-error-marker {
+  position: absolute;
+  inset-inline-end: 6px;
+  inset-block-start: 3px;
+  box-sizing: border-box;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: var(--avv-surface);
+  color: var(--avv-error-ink);
+  font: bold 11px/13px system-ui, sans-serif;
+  text-align: center;
+  cursor: pointer;
+}
+.avv-error-marker:focus-visible { outline: 1px solid var(--avv-edge); outline-offset: 1px; }
+.avv-required { color: #b04426; }
+/* Retain Refresh and custom business actions in the native toolbar. */
+qp-grid.avv-open > .grid-top-bar > .grid-top-toolbar {
+  align-items: center;
+  gap: 8px;
+  padding: 6px var(--avv-toolbar-inset) 0;
+}
+qp-grid.avv-open > .grid-top-bar .grid-left-toolbar-cont { flex: 1 1 0; min-inline-size: 0; }
+qp-grid.avv-open > .grid-top-bar .grid-top-toolbar div.qp-tool-bar { margin-inline-start: 0; }
+qp-grid.avv-open > .grid-top-bar :is(
+  .grid-right-toolbar-cont, .filter-bar-cont,
+  [data-cmd="insert"], [data-cmd="insertRow"], [data-cmd="delete"], [data-cmd="adjust"],
+  [data-cmd="filter"], [data-cmd="exportMenu"], [data-cmd="exportToExcel"], [data-cmd="exportToPdf"],
+  [data-cmd="import"], [data-cmd="copyRows"], [data-cmd="pasteRows"], [itemid$="_topBarexportMenu"]
+) { display: none !important; }
+qp-grid.avv-open { --avv-toolbar-inset: 12px; position: relative; min-height: 180px; }
+qp-grid.avv-open.avv-auto-fit { position: fixed !important; inset: 12px !important; width: auto !important; height: auto !important; min-height: 0 !important; max-height: none !important; max-width: none !important; margin: 0 !important; z-index: 900; background: var(--surface-base, #fff); box-shadow: 0 8px 40px #0004; border: 1px solid var(--border-primary, #bdcbd7); border-radius: 6px; }
+.avv-placeholder { pointer-events: none; flex-shrink: 0; }
+qp-grid.avv-open .avv-native-editor {
+  background: var(--surface-base, #fff);
+  box-sizing: border-box;
+  box-shadow: 0 0 0 1px var(--avv-edge);
+  min-height: 0 !important;
+}
+qp-grid.avv-open .avv-native-editor .control-wrapper,
+qp-grid.avv-open .avv-native-editor .control-wrapper > :first-child {
+  height: 100% !important;
+  min-height: 0 !important;
+}
+qp-grid.avv-open .avv-native-editor :is(input:not([type=checkbox], [type=radio], [type=button]), textarea) {
+  box-sizing: border-box;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  padding-block: 0 !important;
+  field-sizing: fixed;
+}
+qp-grid.avv-open .avv-native-editor .qp-field-editor__button {
+  max-height: 100%;
+  min-height: 0;
+  padding-block: 0;
+}
+qp-grid.avv-open .avv-native-editor :is(input, textarea)::selection {
+  background: var(--avv-accent);
+  color: var(--content-on-primary, #fff);
+}
+/* Match the value's starting edge while the original editor remains in its native cell. */
+qp-grid.avv-open .avv-native-editor,
+qp-grid.avv-open .avv-native-editor :is(input:not([type=checkbox], [type=radio], [type=button]), textarea) {
+  text-align: start !important;
+}
+qp-grid.avv-open .avv-native-editor :is(input:not([type=checkbox], [type=radio], [type=button]), textarea) {
+  padding-inline-start: calc(var(--avv-cell-padding) - 2px);
+}
+@media (max-width: 600px) { .avv-table { --avv-label-width: 160px; } }
+
+/* Mark the fixed field axis with the active site accent. */
+.avv-table th.avv-field { border-inline-start: 2px solid var(--avv-edge); }

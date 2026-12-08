@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Vertical View synthetic grid fixture</title>
+<style>
+body { font:14px system-ui; margin:24px; color:#233449; background:#f6f8fb; } qp-grid { display:flex; flex-direction:column; height:530px; border:1px solid #cbd5df; background:white; position:relative; } .grid-top-toolbar { display:flex; min-height:42px; background:#f1f5f8; } .grid-right-toolbar-cont { display:flex; align-items:center; } .grid-content { display:flex; flex:1; min-height:0; } .grid-content-wrap { overflow:auto; flex:1; } table { border-collapse:collapse; } td,th { padding:6px; border:1px solid #dce3e9; } .grid-content td { min-width:230px; } .grid-content td.row-selector { min-width:28px; text-align:center; } .grid-content tr.selected td { background-color:var(--surface-selected, #eef3f8); } .grid-content tr.active td.active { background-color:var(--surface-hover, #e7edf4); } qp-inline-field { display:block; } qp-inline-field input { box-sizing:border-box; width:100%; height:100%; font:inherit; padding:5px; border:1px solid #9aabba; }
+:root { color-scheme:light dark; --surface-base:light-dark(#fff,#202932); --surface-secondary:light-dark(#edf3f7,#2c3946); --surface-hover:light-dark(#edf3f7,#303f4d); --surface-selected:light-dark(#edf3f7,#30404f); --content-primary:light-dark(#233449,#e7edf5); --border-primary:light-dark(#dce3e9,#455668); }
+body { color:var(--content-primary); background:light-dark(#f6f8fb,#15191f); }
+qp-grid { background:var(--surface-base); }
+.grid-top-toolbar { background:var(--surface-secondary); } #second { height:170px; margin-top:20px; }
+.grid-left-toolbar-cont { display:flex; align-items:center; gap:8px; }
+.grid-left-toolbar-cont button { min-height:30px; }
+</style></head><body><h1>Sales order lines · Synthetic fixture</h1><p>This fixture simulates a grid model. It is not an Acumatica business validation.</p>
+<qp-grid id="Materials"><qp-context-menu></qp-context-menu><div class="grid-top-bar"><div class="grid-top-toolbar"><div class="grid-left-toolbar-cont"><button data-cmd="refresh">Refresh</button><button data-cmd="insert">Add Row</button><button data-cmd="setBillingStatus">Set Billing Status</button></div><div class="grid-right-toolbar-cont"><input placeholder="Native grid search"></div></div></div><div class="grid-header">Original table header</div><div class="grid-content"><div class="grid-content-wrap"><table class="grid-content-table"><tbody></tbody></table></div></div><div class="grid-pager">60 loaded records · only a subset rendered</div></qp-grid>
+<script>
+window.documentID = 1;
+window.nativeCalls = { edits:0, commits:0, saves:0, inserts:0, checks:0 };
+const root = document.querySelector('qp-grid');
+const columns = [
+  {field:'ID',caption:'Line',allowFocus:true},
+  {field:'InventoryID',caption:'Inventory ID',allowFocus:true,allowUpdate:true},
+  {field:'Description',caption:'Description',allowFocus:true,allowUpdate:true},
+  {field:'Qty',caption:'Quantity',allowFocus:true,allowUpdate:true},
+  {field:'Same',caption:'Same value'},
+  {field:'Secret',caption:'Password'},
+  {field:'Hidden',caption:'Hidden field',visible:false}
+];
+const vm = window.fixtureGrid = {
+  id:'Materials',gridId:'Materials',config:{id:'Materials',allowRowSelect:true,markRequired:true},dataKeyNames:['ID'],activeRowIndex:0,activeCellIndex:2,visibleCols:columns,allowUpdate:true,loadingStatus:'in-sync',editMode:false,
+  rows:Array.from({length:60},(_,i)=>({cells:{ID:{value:i+1},InventoryID:{value:'A100',cellText:'A100'},Description:{value:i===1?'<img src=x onerror="window.hostileExecuted=true">':`Material ${i+1}`,cellText:i===1?'<img src=x onerror="window.hostileExecuted=true">':`Material ${i+1}`},Qty:{value:i+1,cellText:`${i+1}.00`},Same:{value:'Identical'},Secret:{value:'fixture-secret',isPassword:true},Hidden:{value:'invisible-secret'}}})),
+  getColumnKey:c=>c.field,getScreenID:()=> 'SO301000',getRowDataKey:r=>({ID:r.cells.ID.value}),getActiveRow(){return this.rows[this.activeRowIndex]},getActiveColumn(){return this.visibleCols[this.activeCellIndex]},
+  getCellText:(cell,col,row,text)=>text,isCellReadOnly:(cell,col)=>cell.readOnly??!col.allowUpdate,
+  getCellRenderType:(col)=>col.checkBox ? 'check-box' : col.viewName && !col.hideViewLink ? 'link' : 'text',
+  processCellClick(event,index,row){
+    if(!event.target.closest("a"))throw new Error("Native dispatcher expected an anchor.");
+    window.lastLink={field:this.visibleCols[index].field,row:row.cells.ID.value,ctrl:event.ctrlKey};
+  },
+  cellIsCheckBox:(cell,col)=>col.checkBox===true,
+  getTypedCellValue:(cell)=>cell.value,
+  switchCheckState(cell,col,row){if(this.isCellReadOnly(cell,col))return;cell.value=!cell.value;nativeCalls.checks++;drawRows();},
+  getRawCellValue:v=>v,isNewRow:()=>false,
+  screenService:{isValid:true,getGraphInfo:()=>({primaryView:'Document'}),model:{Document:{getRecordIds:()=>({ID:window.documentID})}}},
+  setRowSelected(i,v){const r=this.rows[i];if(!r||!!r.selected===v)return false;r.selected=v;root.querySelector(`tr[data-index="${i}"]`)?.classList.toggle('selected',v);return true;},
+  clearRowsSelection(){this.rows.forEach(r=>r.selected=false);root.querySelectorAll('tr.selected').forEach(n=>n.classList.remove('selected'));},
+  selectRowsRange(start,end){for(let i=Math.min(start,end);i<=Math.max(start,end);i++)this.setRowSelected(i,true);},
+  setActiveRowIndex(i,scroll,col){this.activeRowIndex=i;if(col!==undefined)this.activeCellIndex=col;drawRows();},
+  setActiveCellIndex(i){this.activeCellIndex=i;},
+  getCellElem(row,col){return root.querySelector(`tr[data-index="${this.rows.indexOf(row)}"] td[data-col="${this.visibleCols.indexOf(col)}"]`);},
+  beginEdit(){this.editMode=true;nativeCalls.edits++;const cell=this.getCellElem(this.getActiveRow(),this.getActiveColumn());const editor=document.createElement('qp-inline-field');const input=document.createElement('input');if(this.getActiveColumn().field==='Qty')input.style.textAlign='right';input.value=this.getActiveRow().cells[this.getActiveColumn().field].value;editor.append(input);cell.append(editor);this.inlineEditorVM={focus:()=>input.focus()};input.addEventListener('keydown',e=>this.processEditKeyDown(e));},
+  processEditKeyDown(e){if(e.key==='Escape'){this.exitEditMode(false);e.stopPropagation();}if(e.key==='Enter'||e.key==='Tab'){this.commitActiveCellChanges(true);this.exitEditMode(false);nativeCalls.inserts++;e.stopPropagation();}},
+  commitActiveCellChanges(){if(!this.editMode)return;const input=root.querySelector('qp-inline-field input');if(!input)return;const col=this.getActiveColumn(),cell=this.getActiveRow().cells[col.field];nativeCalls.commits++;if(col.field==='Qty' && !Number.isFinite(Number(input.value))){cell.error='Enter a number.';return;}delete cell.error;cell.value=cell.cellText=input.value;},
+  exitEditMode(){this.editMode=false;root.querySelector('qp-inline-field')?.remove();},
+  scrollIntoView(cell){const clip=this.elemContentWrap.getBoundingClientRect(),r=cell.getBoundingClientRect();if(r.left<clip.left)this.elemContentWrap.scrollLeft+=r.left-clip.left;else if(r.right>clip.left+this.elemContentWrap.clientWidth)this.elemContentWrap.scrollLeft+=r.right-clip.left-this.elemContentWrap.clientWidth;if(r.top<clip.top)this.elemContentWrap.scrollTop+=r.top-clip.top;else if(r.bottom>clip.top+this.elemContentWrap.clientHeight)this.elemContentWrap.scrollTop+=r.bottom-clip.top-this.elemContentWrap.clientHeight;},
+  focus(){this.elemContentWrap.tabIndex=0;this.elemContentWrap.focus({preventScroll:true});}
+};
+root.querySelector('[data-cmd="refresh"]').onclick=()=>{nativeCalls.refreshes=(nativeCalls.refreshes||0)+1;};
+root.querySelector('[data-cmd="setBillingStatus"]').onclick=()=>{nativeCalls.custom=(nativeCalls.custom||0)+1;};
+vm.elemContentWrap=root.querySelector('.grid-content-wrap');
+window.originalEditKeyDown=vm.processEditKeyDown;
+root.au={controller:{viewModel:vm}};
+function drawRows(){const body=root.querySelector('tbody');body.replaceChildren();let indices=[...new Set([0,1,2,3,4,vm.activeRowIndex].filter(i=>i>=0&&i<vm.rows.length))];for(const index of indices){const tr=document.createElement('tr');tr.dataset.index=index;tr.classList.toggle('selected',!!vm.rows[index].selected);tr.classList.toggle('active',index===vm.activeRowIndex);vm.visibleCols.forEach((col,ci)=>{const td=document.createElement('td');td.dataset.col=ci;td.classList.toggle('active',ci===vm.activeCellIndex);td.textContent=col.field==='Secret'?'******':col.visible===false?'':vm.rows[index].cells[col.field].cellText??vm.rows[index].cells[col.field].value;td.addEventListener('click',()=>{vm.activeRowIndex=index;vm.activeCellIndex=ci;drawRows();});tr.append(td);});if(vm.config.fixtureRowSelector===true){const td=document.createElement('td');td.className='row-selector';td.textContent=index+1;td.addEventListener('click',()=>vm.setRowSelected(index,!vm.rows[index].selected));tr.append(td);}body.append(tr);}}
+drawRows();
+
+const fixtureMenu = {
+  target: vm.elemContentWrap,
+  options: [{ id:"fixture-context-action",type:"MenuButton",text:"Fixture action" }],
+  onMenuShow({event}) {
+    const row = event.target.closest("tr[data-index]");
+    if (row) vm.setActiveRowIndex(Number(row.dataset.index));
+  },
+  onItemClick() { nativeCalls.context = (nativeCalls.context || 0) + 1; }
+};
+root.querySelector("qp-context-menu").au = { controller:{viewModel:fixtureMenu} };
+fixtureMenu.target.addEventListener("contextmenu", event => {
+  event.preventDefault();
+  document.querySelector(".fixture-menu")?.remove();
+  fixtureMenu.onMenuShow({event});
+  const menu = document.createElement("div");
+  menu.className = "fixture-menu";
+  Object.assign(menu.style, {position:"fixed",zIndex:1200,left:`${Math.min(innerWidth-200,event.clientX)}px`,top:`${Math.min(innerHeight-80,event.clientY)}px`});
+  for (const item of fixtureMenu.options.filter(item => !item.hidden)) {
+    const button = document.createElement("button");
+    button.id = item.id;
+    button.innerHTML = item.text;
+    button.addEventListener("click", () => { menu.remove(); fixtureMenu.onItemClick({item}); });
+    menu.append(button);
+  }
+  document.body.append(menu);
+});
+</script></body></html>
